@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -13,6 +14,7 @@ using NetLanes.Core.Adapters;
 using NetLanes.Core.Ipc;
 using NetLanes.Core.Rules;
 using NetLanes.Core.Storage;
+using NetLanes.Core.Updates;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
@@ -33,6 +35,8 @@ public partial class MainWindow : FluentWindow
     private IReadOnlyList<NetworkAdapterInfo> _liveAdapters = [];
     private Dictionary<string, AdapterTelemetryDto> _adapterTelemetry = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, AppTrafficDto> _appTraffic = new(StringComparer.OrdinalIgnoreCase);
+    private UserSettings _settings = new();
+    private UpdateInfo? _availableUpdate;
     private bool _suppressToggleEvents;
     private bool _rulesLoadedFromService;
     private bool _isExiting;
@@ -46,6 +50,8 @@ public partial class MainWindow : FluentWindow
 
         _suppressToggleEvents = true;
         StartupCheck.IsChecked = StartupService.IsEnabled();
+        _settings = _profileStore.LoadSettings();
+        CheckUpdatesCheck.IsChecked = _settings.CheckForUpdates;
         _suppressToggleEvents = false;
 
         LoadCaps();
@@ -58,6 +64,10 @@ public partial class MainWindow : FluentWindow
         {
             await RefreshFromServiceAsync();
             _pollTimer.Start();
+            if (_settings.CheckForUpdates)
+            {
+                await CheckForUpdatesAsync(notifyIfUpToDate: false);
+            }
         };
     }
 
@@ -576,6 +586,58 @@ public partial class MainWindow : FluentWindow
     }
 
     private void OnShowAllAdaptersChanged(object sender, RoutedEventArgs e) => RebuildAdapterViewModels();
+
+    private void OnCheckUpdatesSettingChanged(object sender, RoutedEventArgs e)
+    {
+        if (_suppressToggleEvents)
+        {
+            return;
+        }
+        _settings = _settings with { CheckForUpdates = CheckUpdatesCheck.IsChecked == true };
+        _profileStore.SaveSettings(_settings);
+    }
+
+    private async void OnCheckUpdatesNowClick(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesNowButton.IsEnabled = false;
+        try
+        {
+            await CheckForUpdatesAsync(notifyIfUpToDate: true);
+        }
+        finally
+        {
+            CheckUpdatesNowButton.IsEnabled = true;
+        }
+    }
+
+    private async Task CheckForUpdatesAsync(bool notifyIfUpToDate)
+    {
+        UpdateInfo? info = await UpdateChecker.CheckAsync();
+        if (info is not null)
+        {
+            _availableUpdate = info;
+            UpdateBannerText.Text = $"Update {info.TagName} available";
+            UpdateBanner.Visibility = Visibility.Visible;
+        }
+        else if (notifyIfUpToDate)
+        {
+            System.Windows.MessageBox.Show(
+                $"You're up to date (v{UpdateChecker.CurrentVersion.ToString(3)}).",
+                Strings.AppTitle);
+        }
+    }
+
+    private void OnDownloadUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (_availableUpdate is null || string.IsNullOrWhiteSpace(_availableUpdate.DownloadUrl))
+        {
+            return;
+        }
+        Process.Start(new ProcessStartInfo(_availableUpdate.DownloadUrl) { UseShellExecute = true });
+    }
+
+    private void OnDismissUpdateClick(object sender, RoutedEventArgs e) =>
+        UpdateBanner.Visibility = Visibility.Collapsed;
 
     private void OnToggleThemeClick(object sender, RoutedEventArgs e)
     {

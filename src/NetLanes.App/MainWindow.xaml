@@ -47,6 +47,16 @@
                 <Ellipse x:Name="ServiceDot" Width="8" Height="8" Fill="#EF4444" Margin="0,0,8,0" VerticalAlignment="Center" />
                 <TextBlock x:Name="ServiceStatusText" Text="Connecting..." Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center" />
                 <ui:Button x:Name="RetryButton" Content="Retry" Margin="10,0,0,0" Padding="10,4" Appearance="Secondary" Click="OnRetryClick" Visibility="Collapsed" />
+
+                <!-- Update Available Pill -->
+                <Border x:Name="UpdateBanner" Margin="14,0,0,0" CornerRadius="6" Padding="8,3"
+                        Background="#1F6FEB" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="UpdateBannerText" Text="Update available" Foreground="White" FontSize="12" FontWeight="Medium" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ui:Button Content="Download" Padding="8,2" FontSize="11" Appearance="Secondary" Click="OnDownloadUpdateClick" Margin="0,0,4,0" />
+                        <ui:Button Content="✕" Padding="5,2" FontSize="11" Appearance="Secondary" Click="OnDismissUpdateClick" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -66,8 +76,14 @@
                         <StackPanel>
                             <CheckBox x:Name="StartupCheck" Content="Start with Windows" Margin="0,0,0,10"
                                       Checked="OnStartupChanged" Unchecked="OnStartupChanged" />
-                            <CheckBox x:Name="ShowAllAdaptersCheck" Content="Show disconnected &amp; virtual adapters" Margin="0,0,0,12"
+                            <CheckBox x:Name="ShowAllAdaptersCheck" Content="Show disconnected &amp; virtual adapters" Margin="0,0,0,10"
                                       Checked="OnShowAllAdaptersChanged" Unchecked="OnShowAllAdaptersChanged" />
+                            <DockPanel Margin="0,0,0,12" LastChildFill="False">
+                                <CheckBox x:Name="CheckUpdatesCheck" DockPanel.Dock="Left" Content="Check for updates" IsChecked="True"
+                                          Checked="OnCheckUpdatesSettingChanged" Unchecked="OnCheckUpdatesSettingChanged" />
+                                <ui:Button x:Name="CheckUpdatesNowButton" DockPanel.Dock="Right" Content="Check now" Appearance="Secondary"
+                                           Padding="8,3" FontSize="11" Click="OnCheckUpdatesNowClick" />
+                            </DockPanel>
 
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
