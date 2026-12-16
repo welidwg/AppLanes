@@ -24,6 +24,10 @@ Read this file and `progress.md` before making any changes.
 - `NetLanes.App`: WPF UI (WPF-UI, H.NotifyIcon), named-pipe client, i18n-ready (`Resources.resx`, English first, FR/AR later with RTL support).
 - `NetLanes.Tests`: xUnit tests.
 
+## Git Workflow
+- Never commit directly to `main`; create a feature/fix branch (`feat/...`, `fix/...`, `chore/...`) and open a Pull Request.
+- Releases are tag-driven (`v*` tags trigger `.github/workflows/release.yml`).
+
 ## Documentation
 - Update `progress.md` after every task/phase.
 - Preserve existing comments and docstrings unrelated to your changes.

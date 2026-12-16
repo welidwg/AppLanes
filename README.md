@@ -26,6 +26,10 @@ powershell -ExecutionPolicy Bypass -File installer\publish.ps1
 ```
 If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed, `publish.ps1` also compiles `installer\NetLanes.iss` into `dist\AppLanes-Setup-0.1.0.exe`.
 
+## Workflow & Releases
+- **Branches & PRs:** Work on feature/fix branches (`feat/...`, `fix/...`) and open a Pull Request to `main`. GitHub Actions (`.github/workflows/ci.yml`) runs formatting, build, and tests on every PR.
+- **Releases:** Tagging `main` with `vX.Y.Z` (`git tag v0.1.0 && git push origin v0.1.0`) builds `AppLanes-Setup-X.Y.Z.exe` and publishes a GitHub Release automatically.
+
 ## Legal & Anti-Cheat Notice
 NetLanes uses **WinDivert 2.2.2** (`WinDivert64.sys`, LGPL-3). While NetLanes does not perform DLL injection or API hooking, some kernel anti-cheat systems may flag WinDivert. Use with online games at your own risk.
 
