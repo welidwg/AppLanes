@@ -11,20 +11,41 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check for code changes
+        id: changes
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "pull_request") {
+            git fetch origin ${{ github.base_ref }} --depth=1
+            $files = git diff --name-only origin/${{ github.base_ref }}...HEAD
+          } else {
+            $files = git diff --name-only HEAD~1 HEAD 2>$null
+          }
+          $code = @($files | Where-Object { $_ -and $_ -notmatch '\.md$|^docs/|^assets/' })
+          $hasCode = ($files.Count -eq 0) -or ($code.Count -gt 0)
+          "code=$($hasCode.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Setup .NET 10
+        if: steps.changes.outputs.code == 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
       - name: Restore
+        if: steps.changes.outputs.code == 'true'
         run: dotnet restore NetLanes.slnx
 
       - name: Verify formatting
+        if: steps.changes.outputs.code == 'true'
         run: dotnet format NetLanes.slnx --verify-no-changes
 
       - name: Build (Release)
+        if: steps.changes.outputs.code == 'true'
         run: dotnet build NetLanes.slnx -c Release --no-restore
 
       - name: Test
+        if: steps.changes.outputs.code == 'true'
         run: dotnet test NetLanes.slnx -c Release --no-build --verbosity normal
