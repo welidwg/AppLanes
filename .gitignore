@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+publish/
+dist/
+TestResults/
+
+# IDE & user files
+.vs/
+.vscode/
+*.user
+*.suo
+*.log
+
+# Phase 0 throwaway spike
+spike/

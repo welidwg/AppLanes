@@ -1,0 +1,34 @@
+# Publishes NetLanes.Service and NetLanes.App for Inno Setup packaging.
+# Optional: if Inno Setup (ISCC.exe) is installed, builds the installer in dist\.
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$dotnet = "C:\Program Files\dotnet\dotnet.exe"
+
+Push-Location $root
+try {
+    & $dotnet test NetLanes.slnx -c Release
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    Remove-Item "publish" -Recurse -Force -ErrorAction SilentlyContinue
+    & $dotnet publish src\NetLanes.Service\NetLanes.Service.csproj -c Release -r win-x64 --self-contained false -o publish\Service
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    & $dotnet publish src\NetLanes.App\NetLanes.App.csproj -c Release -r win-x64 --self-contained false -o publish\App
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    $iscc = @(
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+    if ($iscc) {
+        & $iscc "installer\NetLanes.iss"
+    }
+    else {
+        Write-Host "Published to publish\Service and publish\App. Install Inno Setup 6 and compile installer\NetLanes.iss to build the setup exe." -ForegroundColor Yellow
+    }
+}
+finally {
+    Pop-Location
+}

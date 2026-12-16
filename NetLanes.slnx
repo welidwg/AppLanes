@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetLanes.App/NetLanes.App.csproj" />
+    <Project Path="src/NetLanes.Core/NetLanes.Core.csproj" />
+    <Project Path="src/NetLanes.Engine/NetLanes.Engine.csproj" />
+    <Project Path="src/NetLanes.Service/NetLanes.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetLanes.Tests/NetLanes.Tests.csproj" />
+  </Folder>
+</Solution>
