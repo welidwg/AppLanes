@@ -14,7 +14,7 @@ Choose which network adapter each Windows application uses — keep your game on
 
 ## How It Works
 - **Routing:** `AppLanes.Service` runs with administrator privileges and routes per-process TCP/UDP flows via **WinDivert 2.2.2** without DLL injection or API hooking.
-- **UI:** `AppLanes.exe` runs as a standard user and talks to the service over a permission-locked local named pipe (`NetLanes.Service.Ipc`).
+- **UI:** `AppLanes.exe` runs as a standard user and talks to the service over a permission-locked local named pipe (`AppLanes.Service.Ipc`).
 - **Clean Reset:** All rules live in memory inside the WinDivert session; **Panic Reset**, stopping the service, or uninstalling immediately restores normal OS networking.
 
 ## Privacy & Network Transparency
@@ -31,11 +31,11 @@ Choose which network adapter each Windows application uses — keep your game on
 
 ## Build, Test & Package
 ```powershell
-dotnet build NetLanes.slnx -c Release
-dotnet test NetLanes.slnx -c Release
+dotnet build AppLanes.slnx -c Release
+dotnet test AppLanes.slnx -c Release
 powershell -ExecutionPolicy Bypass -File installer\publish.ps1
 ```
-If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed, `publish.ps1` compiles `installer\NetLanes.iss` into `dist\AppLanes-Setup-<version>.exe`.
+If [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed, `publish.ps1` compiles `installer\AppLanes.iss` into `dist\AppLanes-Setup-<version>.exe`.
 
 ## Workflow & Releases
 - **Branches & PRs:** Work on feature/fix branches (`feat/...`, `fix/...`, `docs/...`) and open a Pull Request to `main`. GitHub Actions (`.github/workflows/ci.yml`) verifies formatting, build, and tests on every PR.

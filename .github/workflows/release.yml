@@ -30,8 +30,8 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}".TrimStart('v')
-          (Get-Content installer\NetLanes.iss) -replace '#define MyAppVersion ".*"', "#define MyAppVersion `"$tag`"" |
-            Set-Content installer\NetLanes.iss
+          (Get-Content installer\AppLanes.iss) -replace '#define MyAppVersion ".*"', "#define MyAppVersion `"$tag`"" |
+            Set-Content installer\AppLanes.iss
           powershell -ExecutionPolicy Bypass -File installer\publish.ps1 -Version $tag
 
       - name: Upload GitHub Release
