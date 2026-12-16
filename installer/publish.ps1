@@ -2,7 +2,8 @@
 # Optional: if Inno Setup (ISCC.exe) is installed, builds the installer in dist\.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$dotnet = "C:\Program Files\dotnet\dotnet.exe"
+$dotnetCmd = Get-Command dotnet -ErrorAction SilentlyContinue
+if ($dotnetCmd) { $dotnet = $dotnetCmd.Source } else { $dotnet = "C:\Program Files\dotnet\dotnet.exe" }
 
 Push-Location $root
 try {
