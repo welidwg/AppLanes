@@ -32,7 +32,7 @@ jobs:
           $tag = "${{ github.ref_name }}".TrimStart('v')
           (Get-Content installer\NetLanes.iss) -replace '#define MyAppVersion ".*"', "#define MyAppVersion `"$tag`"" |
             Set-Content installer\NetLanes.iss
-          powershell -ExecutionPolicy Bypass -File installer\publish.ps1
+          powershell -ExecutionPolicy Bypass -File installer\publish.ps1 -Version $tag
 
       - name: Upload GitHub Release
         uses: softprops/action-gh-release@v2

@@ -1,5 +1,6 @@
 # Publishes NetLanes.Service and NetLanes.App for Inno Setup packaging.
 # Optional: if Inno Setup (ISCC.exe) is installed, builds the installer in dist\.
+param([string]$Version = "0.1.0")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $dotnetCmd = Get-Command dotnet -ErrorAction SilentlyContinue
@@ -11,10 +12,10 @@ try {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     Remove-Item "publish" -Recurse -Force -ErrorAction SilentlyContinue
-    & $dotnet publish src\NetLanes.Service\NetLanes.Service.csproj -c Release -r win-x64 --self-contained false -o publish\Service
+    & $dotnet publish src\NetLanes.Service\NetLanes.Service.csproj -c Release -r win-x64 --self-contained false -p:Version=$Version -o publish\Service
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    & $dotnet publish src\NetLanes.App\NetLanes.App.csproj -c Release -r win-x64 --self-contained false -o publish\App
+    & $dotnet publish src\NetLanes.App\NetLanes.App.csproj -c Release -r win-x64 --self-contained false -p:Version=$Version -o publish\App
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     $iscc = @(

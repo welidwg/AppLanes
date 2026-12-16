@@ -15,6 +15,9 @@ public sealed record AdapterDataCap(
     double LimitGb,
     long BaselineBytes);
 
+/// <summary>UI user preferences stored in LocalAppData.</summary>
+public sealed record UserSettings(bool CheckForUpdates = true);
+
 /// <summary>Persists user profiles and per-adapter data caps in LocalAppData.</summary>
 public sealed class ProfileStore
 {
@@ -26,6 +29,7 @@ public sealed class ProfileStore
 
     private readonly string _profilesPath;
     private readonly string _capsPath;
+    private readonly string _settingsPath;
 
     public ProfileStore(string? directory = null)
     {
@@ -34,6 +38,7 @@ public sealed class ProfileStore
             "NetLanes");
         _profilesPath = Path.Combine(dir, "profiles.json");
         _capsPath = Path.Combine(dir, "datacaps.json");
+        _settingsPath = Path.Combine(dir, "settings.json");
     }
 
     public List<RuleProfile> LoadProfiles() => LoadJson<List<RuleProfile>>(_profilesPath) ?? [];
@@ -43,6 +48,10 @@ public sealed class ProfileStore
     public List<AdapterDataCap> LoadCaps() => LoadJson<List<AdapterDataCap>>(_capsPath) ?? [];
 
     public void SaveCaps(IReadOnlyList<AdapterDataCap> caps) => SaveJson(_capsPath, caps);
+
+    public UserSettings LoadSettings() => LoadJson<UserSettings>(_settingsPath) ?? new UserSettings();
+
+    public void SaveSettings(UserSettings settings) => SaveJson(_settingsPath, settings);
 
     private static T? LoadJson<T>(string path)
     {
